@@ -1,5 +1,6 @@
 from services.bds_service import Analyze
 from elastic.elastic_update import ElasticUpdate
+from elastic.bds_queries import BDSQueries
 from shared.logger.logger import Logger
 
 
@@ -11,17 +12,12 @@ class Processor:
 
     @staticmethod
     def process(doc_id):
-        logger.info("PROCESSOR STARTED")
+        transcription = BDSQueries.get_doc_by_id(doc_id)
+        result = Analyze.analyze(transcription)
+        logger.info("Analyze result: %s", result)
 
-        try:
-            result = Analyze.analyze(doc_id)
-            logger.info("Analyze result: %s", result)
-
-            ElasticUpdate.update_bds(
-                index="voice_files",
-                doc_id=doc_id,
-                data=result
-            )
-
-        except Exception as e:
-            logger.error("Processor failed for %s : %s", doc_id, e)
+        ElasticUpdate.update_bds(
+            index="voice_files",
+            doc_id=doc_id,
+            data=result
+        )

@@ -1,6 +1,6 @@
 from elastic.elastic_connection import ElasticConn
 from shared.logger.logger import Logger
-
+import time
 
 
 logger = Logger.get_logger(__name__)
@@ -96,3 +96,22 @@ class BDSQueries:
         less_hostile_count = fields["less_hostile_count"][0]
         logger.info("Hostile: %s", hostile_count)
         return hostile_count, less_hostile_count
+    
+
+    @staticmethod
+    def get_doc_by_id(doc_id, index_name="voice_files"):
+        es = ElasticConn.get_connection()
+
+        for attempt in range(3):
+            try:
+                response = es.get(
+                    index=index_name,
+                    id=doc_id,
+                    _source=["transcription"])
+                return response["_source"]["transcription"]
+
+            except Exception as e:
+                logger.error("Elastic get failed attempt %s: %s", attempt + 1, e)
+                time.sleep(2 ** attempt)
+
+        raise Exception(f"Failed to get document {doc_id} after retries")

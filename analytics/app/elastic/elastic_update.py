@@ -20,4 +20,4 @@ class ElasticUpdate:
                 "doc": data
             }
         )
-        logger.info("response: %s", response)
+        logger.info("response: %s", response['result'])
